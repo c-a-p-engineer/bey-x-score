@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), KEY='bey-x-score:v1';
 const SIDES=['left','right'], JA={left:'左',right:'右'};
 const SHORT={spin:'スピン',over:'オーバー',burst:'バースト',xtreme:'エクストリーム'};
 const LABEL={...Object.fromEntries(Object.entries(FINISH).map(([k,v])=>[k,v.label])),penalty:'反則点（ジャッジ確定）',redo:'やり直し'};
-const audio=new Audio('./countdown.mp3');audio.preload='auto';
+const audio=new Audio('./countdown.mp3?v=launch2');audio.preload='auto';
 let state={names:{left:'',right:''},rounds:[],history:[],sound:true};
 function name(t){return typeof t==='string'?t.slice(0,18):'';}
 function rounds(a){return Array.isArray(a)?a.slice(0,500).filter(x=>x&&((x.side===null&&x.kind==='redo')||(isSide(x.side)&&pointsFor(x.kind)>0))):[];}
@@ -65,7 +65,7 @@ $('next').addEventListener('click',()=>{if(!scoreboard(state.rounds).winner||act
 $('swap').addEventListener('click',()=>{if(active||state.rounds.length)return;[state.names.left,state.names.right]=[state.names.right,state.names.left];for(const s of SIDES)$(s+'-name').value=state.names[s];save();render();});
 function stop(){
  active=false; clearInterval(tickId); audio.pause();audio.currentTime=0;
- $('launch').classList.remove('running');$('launch-label').textContent='GOシュート！';
+ $('launch').classList.remove('running');delete $('launch').dataset.phase;$('launch-label').textContent='GOシュート！';
  $('launch-hint').textContent=voiceOff?'音を再生できませんでした。画面でカウントできます。':'3・2・1 の掛け声を鳴らす';
  render();
 }
@@ -73,11 +73,16 @@ $('launch').addEventListener('click',()=>{
  if(active){stop();return;}
  active=true;voiceOff=false;audio.currentTime=0;
  if(state.sound)audio.play().catch(()=>{voiceOff=true;});
- const started=performance.now(), labels=['3','2','1','GOシュート！'];let last=-1;render();
- $('launch').classList.add('running');$('launch-hint').textContent='もう一度タップで中止';
- const step=()=>{const i=Math.floor((performance.now()-started)/1000);
-  if(performance.now()-started>=4650){stop();return;} if(i>=4)return;
-  if(i!==last){last=i;$('launch-label').textContent=labels[i];$('status').textContent=i===3?'シュート！':labels[i];}
+ const started=performance.now(), played=state.sound, labels=['3','2','1','Go！Shoot！！'];let last=-1;render();
+ const launch=$('launch');
+ launch.classList.add('running');$('launch-hint').textContent='もう一度タップで中止';
+ const step=()=>{
+  // Use the audio playhead so browser audio startup delays don't shift the launch cue.
+  const real=performance.now()-started;
+  const elapsed=played && state.sound && !voiceOff && !audio.ended ? audio.currentTime*1000 : real;
+  if(elapsed>=5400 || real>=7500){stop();return;}
+  const i=Math.min(3,Math.floor(elapsed/1000));
+  if(i!==last){last=i;launch.dataset.phase=String(i);$('launch-label').textContent=labels[i];$('status').textContent=i===3?'シュート！':labels[i];}
  };step();tickId=setInterval(step,16);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop();});
