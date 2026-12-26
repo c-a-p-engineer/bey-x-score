@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {FINISH,TARGET,scoreboard} from './engine.mjs';
+const r=(side,kind)=>({side,kind});
+const s=(left,right,winner=null)=>({left,right,winner});
+test('配点と4点先取',()=>{assert.equal(TARGET,4);assert.deepEqual(Object.values(FINISH).map(x=>x.points),[1,2,2,3]);});
+test('左右に別々に加点',()=>assert.deepEqual(scoreboard([r('left','over'),r('right','burst'),r('left','spin')]),s(3,2)));
+test('やり直し・不正値は無加点',()=>assert.deepEqual(scoreboard([r(null,'redo'),r('left','redo'),r('left','constructor'),r(null,'penalty'),r('none','spin'),null]),s(0,0)));
+test('勝利後は加点せず、実加点を保持',()=>assert.deepEqual(scoreboard([r('right','xtreme'),r('right','burst'),r('left','xtreme')]),s(0,5,'right')));
+test('確定済み反則点は得点側に加点',()=>assert.deepEqual(scoreboard([r('left','xtreme'),r('left','penalty'),r('right','spin')]),s(4,0,'left')));
+test('取り消し・再戦',()=>{const a=[r('left','xtreme'),r('left','spin')];assert.deepEqual(scoreboard(a),s(4,0,'left'));assert.deepEqual(scoreboard(a.slice(0,-1)),s(3,0));assert.deepEqual(scoreboard([]),s(0,0));});
