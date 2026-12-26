@@ -8,18 +8,22 @@ from voicevox_core.blocking import OpenJtalk,Onnxruntime,Synthesizer,VoiceModelF
 sy=Synthesizer(Onnxruntime.load_once(filename=str(next(root.glob('**/libvoicevox_onnxruntime.so.1.17.3')).resolve())),OpenJtalk(str(next(root.glob('**/open_jtalk_dic_utf_8-1.11')).resolve())),cpu_num_threads=2)
 with VoiceModelFile.open(str(next(root.glob('**/0.vvm')).resolve())) as f: sy.load_voice_model(f)
 pcm=array.array('h',[0])*(int(5.45*24000))
-for i,word in enumerate(['スリー！','ツー！','ワン！','ゴーーシューート！！']):
- q=sy.create_audio_query(word,7); q.speed_scale=1.28;q.pre_phoneme_length=.018;q.post_phoneme_length=.035
- q.intonation_scale=1.45
+for i,word in enumerate(['スリー！','ツー！','ワン！','ゴーシュート！']):
+ style=3 if i==3 else 7
+ q=sy.create_audio_query(word,style)
+ q.speed_scale=1.28;q.pre_phoneme_length=.018;q.post_phoneme_length=.035
+ q.intonation_scale=1.32
  if i==3:
-  q.speed_scale=.84
-  q.pitch_scale=.02
+  q.speed_scale=1.0
   moras=[m for phrase in q.accent_phrases for m in phrase.moras]
   for j,m in enumerate(moras):
-   if m.text in ('ゴ','シュ','シュー','ト','ー'):
-    m.vowel_length=max(m.vowel_length,.27 if m.text!='ト' else .18)
-   if m.pitch: m.pitch+=.13 if j<2 else .23 if j<len(moras)-1 else .01
- with wave.open(BytesIO(sy.synthesis(q,7))) as w:
+   if m.consonant is None and m.vowel in ('o','u'):
+    m.vowel_length=max(m.vowel_length,.44 if m.vowel=='o' else .49)
+   elif m.text in ('ゴ','シュ'):
+    m.vowel_length=max(m.vowel_length,.16)
+   # Lift the attack and gradually settle instead of forcing a jump mid-vowel.
+   if m.pitch:m.pitch+=max(.01,.10-.018*j)
+ with wave.open(BytesIO(sy.synthesis(q,style))) as w:
   assert w.getframerate()==24000 and w.getnchannels()==1
   s=array.array('h',w.readframes(w.getnframes()))
  assert len(s)<24000 if i<3 else len(s)<int(2.4*24000), (i,len(s))

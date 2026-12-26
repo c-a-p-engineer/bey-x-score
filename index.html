@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#101624">
 <meta name="description" content="ベイブレードX 1対1の掛け声・得点・対戦履歴をスマホで。非公式。">
 <title>ベイ対戦スコア｜ベイブレードX</title>
-<link rel="stylesheet" href="./style.css?v=launch2">
-<script type="module" src="./app.mjs?v=launch2"></script>
+<link rel="stylesheet" href="./style.css?v=launch3">
+<script type="module" src="./app.mjs?v=launch3"></script>
 </head>
 <body>
 <main>
@@ -18,7 +18,7 @@
   <div class="score-card right"><label for="right-name">右 / RIGHT</label><input id="right-name" maxlength="18" placeholder="右" autocomplete="off" aria-label="右の選手名"><output id="right-score" aria-label="右の得点">0</output><div id="right-pips" class="pips" aria-hidden="true"></div></div>
  </div>
  <p id="status" class="status" role="status">第1バトル・準備</p>
- <button id="launch" class="launch" type="button"><span class="launch-rays" aria-hidden="true"></span><span id="launch-label">GOシュート！</span><small id="launch-hint">3・2・1 の掛け声を鳴らす</small></button>
+ <button id="launch" class="launch" type="button"><span id="launch-label">GOシュート！</span><small id="launch-hint">3・2・1 の掛け声を鳴らす</small></button>
  <div class="settings"><label><input id="sound" type="checkbox" checked> 掛け声</label><button id="swap" class="text" type="button">左右を入れ替え</button></div>
  <div class="grid">
   <section aria-labelledby="left-control"><h2 id="left-control" class="control-head left">左の勝ち</h2><div id="left-actions" class="action-list left"></div></section>
@@ -30,5 +30,12 @@
 <section class="history" aria-labelledby="h-title"><h2 id="h-title">この試合</h2><ol id="round-log" reversed></ol><details><summary>対戦履歴 <span id="history-count">0</span></summary><ol id="match-log"></ol></details></section>
 <footer><p>非公式の記録ツールです。判定はプレイヤー・ジャッジが行い、大会では当日の案内を優先してください。履歴はこのブラウザにのみ保存します。</p><p>音声：VOICEVOX:ずんだもん · <a href="https://github.com/c-a-p-engineer/bey-x-score">GitHub</a></p></footer>
 </main>
+<dialog id="launch-dialog" aria-label="シュートのカウントダウン">
+ <button id="launch-cancel" class="launch running launch-scene" type="button" aria-label="カウントダウンを中止">
+  <span class="launch-rays" aria-hidden="true"></span>
+  <span class="launch-center" aria-hidden="true"><span class="launch-kicker">READY TO LAUNCH</span><strong id="launch-cue">3</strong><small class="launch-caption">タップで中止</small></span>
+ </button>
+ <p class="visually-hidden" role="status" id="launch-live"></p>
+</dialog>
 </body>
 </html>

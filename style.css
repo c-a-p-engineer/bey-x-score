@@ -19,3 +19,18 @@
 @keyframes bey-impact{0%{transform:scale(.7) skewX(-11deg)}35%{transform:scale(1.13) skewX(-7deg)}100%{transform:none}}
 @keyframes bey-rays{from{transform:scale(.48);opacity:.3}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.launch.running *{animation:none!important}}
+
+html.launch-open{overflow:hidden}
+#launch-dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#091422;color:#fff;overflow:hidden;touch-action:manipulation}
+#launch-dialog::backdrop{background:#091422}
+#launch-dialog .launch-scene{height:100%;width:100%;border-radius:0;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));outline:0;filter:none;box-shadow:inset 0 0 min(14vw,110px) #00b5ff48}
+#launch-dialog .launch-scene:focus-visible{outline:3px solid #a2e5ff;outline-offset:-8px}
+#launch-dialog .launch-center{z-index:1;display:grid;gap:clamp(12px,4vh,36px);justify-items:center;width:100%}
+#launch-dialog .launch-kicker{font-size:clamp(11px,3.2vw,18px);color:#a5ddff;letter-spacing:.29em;font-weight:850}
+#launch-dialog #launch-cue{display:block;color:#f3fdff;font-size:min(36vw,42vh,235px);font-weight:950;font-style:italic;letter-spacing:-.06em;line-height:1;text-shadow:0 .045em #134d72,0 0 .3em #4bcaff}
+#launch-dialog .launch-caption{color:#e1f1ff;font-size:clamp(12px,2.6vw,16px);margin-top:4px}
+#launch-dialog [data-phase="0"] #launch-cue,#launch-dialog [data-phase="2"] #launch-cue{animation:bey-pop-a .35s ease-out}
+#launch-dialog [data-phase="1"] #launch-cue{animation:bey-pop-b .35s ease-out}
+#launch-dialog .launch-scene[data-phase="3"]{box-shadow:inset 0 0 min(14vw,110px) #ffc04b66}
+#launch-dialog [data-phase="3"] #launch-cue{font-size:min(10.4vw,20vh,122px);color:#fff4bd;text-shadow:0 .06em #9c4714,0 0 .32em #ffae42;white-space:nowrap;animation:bey-impact .58s cubic-bezier(.14,.8,.24,1)}
+.visually-hidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
